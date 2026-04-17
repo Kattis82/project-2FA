@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Scan QR</title>
+</head>
+<body>
+
+<h2>Scan this QR code</h2>
+
+<p>Open Google Authenticator and scan the QR code below:</p>
+
+<!-- th:src="${qr}" = hämtar QR-URL:en som controllern la i Model -->
+<img th:src="${qr}" alt="QR Code">
+
+<br><br>
+
+<a href="/login">Continue to login</a>
+
+</body>
+</html>
