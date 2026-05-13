@@ -1,6 +1,8 @@
 package se.iths.kattis.project2fa.controller;
 
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,6 +11,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import se.iths.kattis.project2fa.model.AppUser;
 import se.iths.kattis.project2fa.repository.UserRepository;
 import se.iths.kattis.project2fa.service.TwoFactorService;
+
+import java.util.List;
 
 // bevisa att det är du, hanterar 2FA-verifiering
 @Controller
@@ -55,6 +59,18 @@ public class TwoFactorController {
         boolean valid = twoFactorService.verifycode(user.getSecret(), code);
 
         if (valid) {
+            // fix av säkerhetshål = användaren uppgraderas från ROLE_PRE_AUTH till ROLE_USER
+            // man skapar ett nytt authentication-objekt med den riktiga rollen
+            // och ersätter det gamla i SecurityContextHolder
+            // UsernamePasswordAuthenticationToken = Springs sätt att skapa
+            // ett authentication-objekt manuellt
+            Authentication newAuth = new UsernamePasswordAuthenticationToken(
+                    auth.getPrincipal(),
+                    auth.getCredentials(),
+                    List.of(new SimpleGrantedAuthority("ROLE_USER"))
+            );
+            SecurityContextHolder.getContext().setAuthentication(newAuth);
+
             return "redirect:/home"; // Om rätt kod, kommer då till startsidan
         }
 

@@ -22,7 +22,12 @@ public class CustomUserDetails extends User {
                 // Roller/behörigheter — alla användare får ROLE_USER
                 // SimpleGrantedAuthority = Springs sätt att representera en roll
                 // List.of(...) = en oföränderlig lista med exakt en roll
-                List.of(new SimpleGrantedAuthority("ROLE_USER"))
+                // fix av säkerhetshål = Om användaren har 2FA ges en temporär roll
+                // (ROLE_PRE_AUTH) som inte ger tillgång till skyddade sidor
+                // Om ingen 2FA ges ROLE_USER direkt, fullt inloggad
+                user.isUse2FA()
+                        ? List.of(new SimpleGrantedAuthority("ROLE_PRE_AUTH")) // lagt till (fix säkerhetshål)
+                        : List.of(new SimpleGrantedAuthority("ROLE_USER"))
         );
         this.use2FA = user.isUse2FA();
 
